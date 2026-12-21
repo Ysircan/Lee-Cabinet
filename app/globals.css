@@ -194,8 +194,16 @@ i {
   height: 15px;
   border: 0;
 }
-.radio:hover i {
+.radio:not(:disabled):hover i {
   outline: 3px solid #dbe5df;
+}
+.published select {
+  background: none;
+  padding-right: 0;
+  -webkit-text-fill-color: currentColor;
+}
+.published input:disabled {
+  cursor: default;
 }
 .link {
   padding: 16px 0 5px;

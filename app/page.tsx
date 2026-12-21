@@ -3,6 +3,9 @@ import { useState, useEffect, useRef } from "react";
 import { Board, choices, states, names, phases, seed } from "./model";
 type Group = "needs" | "assets" | "checks";
 export default function Page() {
+  return <BoardView readOnly={false} />;
+}
+export function BoardView({ readOnly }: { readOnly: boolean }) {
   const [data, set] = useState({ board: seed, revision: -1 }),
     [tab, go] = useState(0),
     [open, toggle] = useState([true, false, false]),
@@ -18,6 +21,7 @@ export default function Page() {
     p = (old || b).pages[tab],
     latest = b.history[b.history.length - 1];
   useEffect(() => {
+    if (readOnly) return;
     let stop = false;
     async function load() {
       if (document.hidden || pending.current) return;
@@ -41,9 +45,9 @@ export default function Page() {
       clearInterval(id);
       document.removeEventListener("visibilitychange", load);
     };
-  }, []);
+  }, [readOnly]);
   async function save(board: Board) {
-    if (old || pending.current) return false;
+    if (readOnly || old || pending.current) return false;
     if (data.revision < 0) {
       warn("连接中，稍后再试");
       return false;
@@ -121,7 +125,7 @@ export default function Page() {
         ],
       });
   }
-  const locked = busy || !!old;
+  const locked = readOnly || busy || !!old;
   function group(key: Group, j: number, title: string) {
     const rows = p[key];
     return (
@@ -143,7 +147,8 @@ export default function Page() {
         </button>
         {open[j] && (
           <div className="body">
-            {j === 0 && (
+            {readOnly && !rows.length && <div className="due">待确认</div>}
+            {j === 0 && rows.length > 0 && (
               <div className="grid legend">
                 <span />
                 {choices.map((s) => (
@@ -151,7 +156,7 @@ export default function Page() {
                 ))}
               </div>
             )}
-            {j === 1 && (
+            {j === 1 && rows.length > 0 && (
               <div className="legend pair">
                 <span>资产</span>
                 <span>开发进度</span>
@@ -215,10 +220,10 @@ export default function Page() {
     );
   }
   return (
-    <main>
+    <main className={readOnly ? "published" : undefined}>
       <header className="pair">
         <b>KAI × LEE</b>
-        <span>K　L</span>
+        <span>{readOnly ? "公开只读" : "K　L"}</span>
       </header>
       <div className="brand">LEE CABINET</div>
       <h1>橱柜项目工作台</h1>
@@ -268,7 +273,7 @@ export default function Page() {
             if (due != null) patch({ due: due.slice(0, 40) });
           }}
         >
-          {p.due || "设置完成时间"}
+          {p.due || (readOnly ? "完成时间待定" : "设置完成时间")}
         </button>
       </div>
       <section>
@@ -286,19 +291,19 @@ export default function Page() {
       {group("assets", 1, "资产库确认 · 开发进度")}
       {group("checks", 2, "验收确认")}
       <footer className="pair">
-        <button
+        {readOnly ? <span>V0.1 · 公开版</span> : <button
           onClick={() => {
             type(p.note);
             show(!notes);
           }}
         >
           {p.note ? "查看想法" : "＋ 留下想法"}
-        </button>
+        </button>}
         <button onClick={() => list(!history)}>
           版本记录 {history ? "⌃" : "⌄"}
         </button>
       </footer>
-      {notes && (
+      {!readOnly && notes && (
         <div className="notes">
           <textarea
             maxLength={1200}
@@ -333,7 +338,7 @@ export default function Page() {
               <b>{v.v}</b> {v.summary}
             </button>
           ))}
-          {!old && (
+          {!old && !readOnly && (
             <button className="link" onClick={version}>
               ＋ 保存新版本
             </button>

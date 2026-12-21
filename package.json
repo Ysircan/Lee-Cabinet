@@ -10,6 +10,7 @@
     "db:init": "wrangler d1 execute DB --local --file=schema.sql",
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
+    "build:public": "vite build --config vite.public.config.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

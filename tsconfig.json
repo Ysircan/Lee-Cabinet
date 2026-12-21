@@ -12,5 +12,5 @@
     "jsx": "react-jsx",
     "types": ["node", "@cloudflare/workers-types"]
   },
-  "include": ["app/**/*.ts", "app/**/*.tsx", "cloudflare-env.d.ts", "vite.config.ts", "worker.ts"]
+  "include": ["app/**/*.ts", "app/**/*.tsx", "web/**/*.tsx", "cloudflare-env.d.ts", "vite*.config.ts", "worker.ts"]
 }
