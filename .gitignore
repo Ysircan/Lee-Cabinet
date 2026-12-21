@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.vite/
+.vinext/
+.wrangler/
+.next/
+next-env.d.ts
+.openai/
+.sites-runtime/
+.vercel/
+.env*
+.dev.vars*
+*.pem
+*.sqlite*
+*.log
+*.tsbuildinfo
+.DS_Store
