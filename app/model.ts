@@ -96,9 +96,17 @@ const currentSales = {
       "水槽与龙头",
       "台面与挡水板",
       "地板与墙面",
+      "纸质版材质转换",
     ], 3),
-    ...rows(["纸质版材质转换", "基础灯光与机位"]),
+    ...rows(["基础灯光与机位"]),
   ],
+  checks: rows([
+    "TH01 厨房正视图",
+    "TH01 厨房俯视图",
+    "完成两张销售图的 AI 精修",
+    "核对柜数、分格、板材与电器位置",
+    "LEE 确认可向客户展示",
+  ]),
 };
 export const seed: Board = {
   pages: [currentSales, ...start.slice(1)],
