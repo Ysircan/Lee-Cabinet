@@ -77,7 +77,28 @@ const start = names.map((name, i) => ({
       ]),
   note: "",
 }));
+// The initial V0.1 snapshot stays unchanged when the public checklist advances.
+const currentSales = {
+  ...start[0],
+  state: 1,
+  assets: [
+    ...rows([
+      "地柜",
+      "吊柜",
+      "高柜",
+      "三抽柜",
+      "水槽柜（TH01 岛台 C15）",
+      "转角柜（LEE 补充 · L 型地柜）",
+      "岛台",
+      "柜门与抽面",
+      "冰箱与烤箱",
+      "灶具与烟机",
+      "水槽与龙头",
+    ], 3),
+    ...rows(["台面与挡水板", "地板与墙面", "纸质版材质转换", "基础灯光与机位"]),
+  ],
+};
 export const seed: Board = {
-  pages: start,
+  pages: [currentSales, ...start.slice(1)],
   history: [{ v: "V0.1", summary: "橱柜销售图 · 首版范围", pages: start }],
 };
