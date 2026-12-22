@@ -1,0 +1,79 @@
+.phaseStatus, .pending { color: #925308; }
+.demo { color: #16694e; }
+.phaseStatus, .nextStage span, .pending, .demo {
+  white-space: nowrap;
+  font-size: .9rem;
+}
+.nextStage {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid #e5e6e3;
+  color: #5e655f;
+}
+.intro .nextStage b { font-size: .96rem; }
+.published .name {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.featureLabel { text-align: left; }
+.review summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  min-height: 58px;
+  font-weight: 550;
+}
+.review summary::-webkit-details-marker { display: none; }
+.published input[type="checkbox"]:disabled {
+  appearance: none;
+  border: 1px solid #abb6b0;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.published input[type="checkbox"]:checked {
+  background: #187455;
+  border-color: #187455;
+}
+.published input[type="checkbox"]:checked::after {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 10px;
+  margin: 1px 0 0 5px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.review summary::after { content: "›"; font-size: 1.2rem; }
+.review details[open] summary::after { content: "⌄"; }
+.review summary:hover { color: #14684e; }
+.reviewBody { padding: 0 0 16px; font-size: .94rem; }
+.review h2 { font-size: 1rem; margin: 0 0 6px; }
+.review p { margin-bottom: 10px; }
+.review p + p { color: #16694e; margin-bottom: 20px; }
+.review dl, .review dd { margin: 0; }
+.review dl div {
+  display: grid;
+  grid-template-columns: 6em 1fr;
+  gap: 12px;
+  padding: 6px 0;
+}
+.review dd { color: #555c56; }
+@media (max-width: 570px) {
+  .published .grid .name { flex-direction: column; gap: 1px; padding-block: 8px; }
+  .published .grid.item { border-top: 1px solid #eff0ee; }
+  .published .grid .name span { font-size: .8rem; }
+  .published .fold small { font-size: .84rem; white-space: nowrap; }
+  .published .fold { column-gap: 8px; }
+  .review dl div { grid-template-columns: 1fr; gap: 2px; }
+  .review dt { font-weight: 600; }
+}

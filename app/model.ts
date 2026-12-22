@@ -78,7 +78,7 @@ const start = names.map((name, i) => ({
   note: "",
 }));
 // The initial V0.1 snapshot stays unchanged when the public checklist advances.
-const currentSales = {
+const previousSales = {
   ...start[0],
   state: 1,
   assets: [
@@ -107,6 +107,31 @@ const currentSales = {
     "核对柜数、分格、板材与电器位置",
     "LEE 确认可向客户展示",
   ]),
+};
+// Demonstrated features still need customer acceptance. Keep the two states separate.
+export const development = new Map([
+  ["无图纸、无量尺快速搭建厨房", "已演示"],
+  ["柜体模块化组合与尺寸调整", "已演示"],
+  ["支持不同厨房布局", "已演示"],
+  ["柜门及抽屉数量调整", "待验证"],
+  ["指定板材材质替换", "已演示"],
+  ["柜体分区配色", "已演示"],
+  ["厨房电器与柜体搭配", "已演示"],
+  ["多角度出图及结构一致性", "待复核"],
+  ["局部修改并保持其他结构不变", "已演示"],
+]);
+const currentSales = {
+  ...previousSales,
+  title: "厨房销售图",
+  state: 2,
+  due: "12 月 23 日 · 与 LEE 核对销售图",
+  needs: previousSales.needs.map(r => r.s === 1 ? { ...r, s: 2 } : r),
+  assets: previousSales.assets.map(r => r.name === "基础灯光与机位"
+    ? { name: "基础灯光与机位（已用于出图）", s: 1 } : r),
+  checks: [
+    ...rows(["TH01 厨房正视图", "TH01 厨房俯视图", "完成两张销售图的 AI 精修"], 1),
+    ...rows(["核对柜数、分格、板材与电器位置", "LEE 确认可向客户展示"]),
+  ],
 };
 export const seed: Board = {
   pages: [currentSales, ...start.slice(1)],

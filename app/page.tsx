@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import { Board, choices, states, names, phases, seed } from "./model";
+import { Board, choices, states, names, phases, seed, development } from "./model";
+import { ReviewPlan } from "./ReviewPlan";
+import "./review.css";
 type Group = "needs" | "assets" | "checks";
 export default function Page() {
   return <BoardView readOnly={false} />;
@@ -8,7 +10,7 @@ export default function Page() {
 export function BoardView({ readOnly }: { readOnly: boolean }) {
   const [data, set] = useState({ board: seed, revision: -1 }),
     [tab, go] = useState(0),
-    [open, toggle] = useState([true, false, false]),
+    [open, toggle] = useState([!readOnly, false, readOnly]),
     [history, list] = useState(false),
     [snap, read] = useState(-1),
     [error, warn] = useState(""),
@@ -126,6 +128,9 @@ export function BoardView({ readOnly }: { readOnly: boolean }) {
       });
   }
   const locked = readOnly || busy || !!old;
+  const review = readOnly && !old && tab === 0;
+  const scope = p.needs.filter((r) => r.s === 0);
+  const demonstrated = scope.filter((r) => development.get(r.name) === "已演示");
   function group(key: Group, j: number, title: string) {
     const rows = p[key];
     return (
@@ -137,6 +142,9 @@ export function BoardView({ readOnly }: { readOnly: boolean }) {
         >
           <em>0{j + 2}</em>
           {title}
+          {review && key === "needs" && (
+            <small>已演示 {demonstrated.length} / {scope.length}</small>
+          )}
           {key !== "needs" && (
             <small>
               {rows.filter((r) => r.s === (j === 1 ? 3 : 1)).length} /{" "}
@@ -150,7 +158,7 @@ export function BoardView({ readOnly }: { readOnly: boolean }) {
             {readOnly && !rows.length && <div className="due">待确认</div>}
             {j === 0 && rows.length > 0 && (
               <div className="grid legend">
-                <span />
+                <span className="featureLabel">{review && "功能与进度"}</span>
                 {choices.map((s) => (
                   <span key={s}>{s}</span>
                 ))}
@@ -170,6 +178,11 @@ export function BoardView({ readOnly }: { readOnly: boolean }) {
                   onClick={() => edit(key, i)}
                 >
                   {name}
+                  {review && j === 0 && s === 0 && (
+                    <span className={development.get(name) === "已演示" ? "demo" : "pending"}>
+                      {development.get(name) ?? "待验证"}
+                    </span>
+                  )}
                 </button>
                 {j === 0 ? (
                   choices.map((v, n) => (
@@ -184,6 +197,10 @@ export function BoardView({ readOnly }: { readOnly: boolean }) {
                       <i />
                     </button>
                   ))
+                ) : review && j === 1 ? (
+                  <span className={s === 3 ? "demo" : "pending"}>
+                    {s === 1 && name.startsWith("基础灯光") ? "待入库" : states[s]}
+                  </span>
                 ) : j === 1 ? (
                   <select
                     aria-label={name + " 开发进度"}
@@ -235,7 +252,7 @@ export function BoardView({ readOnly }: { readOnly: boolean }) {
             onClick={() => {
               go(i);
               show(false);
-              toggle([true, false, false]);
+              toggle(readOnly && !old && i === 0 ? [false, false, true] : [true, false, false]);
             }}
           >
             0{i + 1} {n}
@@ -252,7 +269,7 @@ export function BoardView({ readOnly }: { readOnly: boolean }) {
           <b>
             {old?.v || latest.v}　{p.title}
           </b>
-          <select
+          {review ? <span className="phaseStatus">● {phases[p.state]}</span> : <select
             aria-label="阶段状态"
             disabled={locked}
             value={p.state}
@@ -263,7 +280,7 @@ export function BoardView({ readOnly }: { readOnly: boolean }) {
                 ● {s}
               </option>
             ))}
-          </select>
+          </select>}
         </div>
         <button
           className="due"
@@ -275,6 +292,12 @@ export function BoardView({ readOnly }: { readOnly: boolean }) {
         >
           {p.due || (readOnly ? "完成时间待定" : "设置完成时间")}
         </button>
+        {review && (
+          <div className="nextStage">
+            <b>V0.2　洗衣房销售图</b>
+            <span>{p.checks.every((r) => r.s === 1) ? "可启动" : "厨房验收通过后启动"}</span>
+          </div>
+        )}
       </div>
       <section>
         <button
@@ -287,9 +310,10 @@ export function BoardView({ readOnly }: { readOnly: boolean }) {
         </button>
         <p>销售图　→　设计图　→　报价</p>
       </section>
-      {group("needs", 0, "需求确认")}
-      {group("assets", 1, "资产库确认 · 开发进度")}
+      {group("needs", 0, review ? "需求与功能开发" : "需求确认")}
+      {group("assets", 1, review ? "资产库确认" : "资产库确认 · 开发进度")}
       {group("checks", 2, "验收确认")}
+      {review && <ReviewPlan />}
       <footer className="pair">
         {readOnly ? <span>V0.1 · 公开版</span> : <button
           onClick={() => {
