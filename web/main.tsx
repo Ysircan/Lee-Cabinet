@@ -12,17 +12,17 @@ type Group = typeof groups[number];
 function PublicBoard() {
   const [version, setVersion] = useState(0);
   const [tab, setTab] = useState(0);
-  const [open, setOpen] = useState<Group | null>("checks");
+  const [open, setOpen] = useState<Group | "site" | null>("site");
   const snapshot = seed.history[version - versions.length];
   const page = (snapshot || seed).pages[tab];
   const laundry = version === 1;
-  const trial = version === 0 && tab === 1;
-  const title = laundry ? "洗衣房" + names[tab] : snapshot ? archive[version - versions.length] : trial ? "厨房设计图" : page.title;
-  const status = snapshot ? "历史快照" : trial ? "待测试" : tab !== 0 ? "待确认" : laundry ? "已启动" : "已验收";
+  const design = tab === 1;
+  const title = laundry ? "洗衣房" + names[tab] : snapshot ? archive[version - versions.length] : design ? "厨房设计图" : page.title;
+  const status = snapshot ? "历史快照" : design ? "按订单推进" : tab !== 0 ? "待确认" : laundry ? "已启动" : "TH01 已验收";
   function choose(v: number, t: number) {
     setVersion(v);
     setTab(t);
-    setOpen(v === 0 ? "checks" : "needs");
+    setOpen(v === 0 ? "site" : "needs");
   }
   function versionLink(label: string, i: number) {
     return <button key={i} aria-pressed={i === version} onClick={() => choose(i, 0)}>{label}</button>;
@@ -80,21 +80,29 @@ function PublicBoard() {
         </nav>
         <div className="intro">
           <h1>{title}</h1>
-          <span className={trial ? "pending" : !snapshot && tab === 0 ? "done" : "muted"}>{status}</span>
+          <span className={!snapshot && tab === 0 ? "done" : "muted"}>{status}</span>
         </div>
-        {trial ? <>
-          <p>12 月 23 日晚 · 现场量尺照片排柜测试 · 60 分钟</p>
-          <div className="groups"><section><ul>
-            <li>核对照片标注，确认每个尺寸的起止点。<span>10 分钟</span></li>
-            <li>标出门洞、吊顶和水电位置，试排一版 L 型橱柜。<span>35 分钟</span></li>
-            <li>检查柜体是否干涉，列出需补测的尺寸。<span>15 分钟</span></li>
-          </ul></section></div>
-          <p>尺寸不足时先交付补测清单，草图仅供讨论。</p>
+        {design && !snapshot ? <>
+          <p>已有设计图，直接沿用。</p>
+          <p>没有设计图，客户确认柜体方案并下单后再出图。</p>
         </> : tab !== 0 ? <p>需求待确认</p> : laundry ?
           <p>12 月 23 日 · 确认洗衣房布局及可复用柜体</p>
           : <>
-            {!snapshot && <p>{page.due} · <button className="done" onClick={() => choose(0, 1)}>查看量尺测试 →</button></p>}
-            <div className="groups">{groups.map(group)}</div>
+            {!snapshot && <p>12 月 23 日晚 · 先用现场量尺照片试出一版销售图</p>}
+            <div className="groups">
+              {!snapshot && <section>
+                <button className="fold" aria-expanded={open === "site"} aria-controls="site"
+                  onClick={() => setOpen(open === "site" ? null : "site")}>
+                  来源二 · 现场量尺出图<span className="count pending">待测试</span><i aria-hidden="true" />
+                </button>
+                <ul hidden={open !== "site"} id="site">
+                  <li>核对尺寸起止点、门洞、吊顶和水电位置。<span>10 分钟</span></li>
+                  <li>用现有柜体试排 L 型厨房，按选材出销售图初稿。<span>35 分钟</span></li>
+                  <li>对照现场照片检查布局，标出需补测的位置。<span>15 分钟</span></li>
+                </ul>
+              </section>}
+              {groups.map(group)}
+            </div>
           </>}
       </main>
     </div>
