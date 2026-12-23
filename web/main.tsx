@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
-import { choices, development, names, phases, seed, states } from "../app/model";
+import { choices, development, names, seed, states } from "../app/model";
 import "./board.css";
 
 const versions = ["V0.1  厨房", "V0.2  洗衣房"];
@@ -16,8 +16,9 @@ function PublicBoard() {
   const snapshot = seed.history[version - versions.length];
   const page = (snapshot || seed).pages[tab];
   const laundry = version === 1;
-  const current = version === 0 && tab === 0;
-  const title = laundry ? "洗衣房" + names[tab] : snapshot ? archive[version - versions.length] : page.title;
+  const trial = version === 0 && tab === 1;
+  const title = laundry ? "洗衣房" + names[tab] : snapshot ? archive[version - versions.length] : trial ? "厨房设计图" : page.title;
+  const status = snapshot ? "历史快照" : trial ? "待测试" : tab !== 0 ? "待确认" : laundry ? "已启动" : "已验收";
   function choose(v: number, t: number) {
     setVersion(v);
     setTab(t);
@@ -45,7 +46,7 @@ function PublicBoard() {
         {items.map(({name, s}, j) => {
           const state = key === "needs" ? (s || snapshot ? choices[s] : development.get(name) || "待验证")
             : key === "assets" ? (s === 1 && name.startsWith("基础灯光") ? "待入库" : states[s])
-            : s ? "已完成" : (current && j === 3 ? "待复核" : "待确认");
+            : s ? "已完成" : "待确认";
           const tone = ["已演示","已完成","做"].includes(state) ? "done"
             : ["不做","暂缓","未开始"].includes(state) ? "muted" : "pending";
           return <li key={j}><span>{name}</span><span className={tone}>{state}</span></li>;
@@ -79,12 +80,22 @@ function PublicBoard() {
         </nav>
         <div className="intro">
           <h1>{title}</h1>
-          <span className={current ? "pending" : "muted"}>{snapshot ? "历史快照" : laundry ? "未启动" : phases[page.state]}</span>
+          <span className={trial ? "pending" : !snapshot && tab === 0 ? "done" : "muted"}>{status}</span>
         </div>
-        {current && <p>{page.due}</p>}
-        {laundry || tab !== 0 ?
-          <p>{laundry && tab === 0 ? "厨房销售图验收通过后，启动洗衣房销售图。" : "需求待确认"}</p>
-          : <div className="groups">{groups.map(group)}</div>}
+        {trial ? <>
+          <p>12 月 23 日晚 · 现场量尺照片排柜测试 · 60 分钟</p>
+          <div className="groups"><section><ul>
+            <li>核对照片标注，确认每个尺寸的起止点。<span>10 分钟</span></li>
+            <li>标出门洞、吊顶和水电位置，试排一版 L 型橱柜。<span>35 分钟</span></li>
+            <li>检查柜体是否干涉，列出需补测的尺寸。<span>15 分钟</span></li>
+          </ul></section></div>
+          <p>尺寸不足时先交付补测清单，草图仅供讨论。</p>
+        </> : tab !== 0 ? <p>需求待确认</p> : laundry ?
+          <p>12 月 23 日 · 确认洗衣房布局及可复用柜体</p>
+          : <>
+            {!snapshot && <p>{page.due} · <button className="done" onClick={() => choose(0, 1)}>查看量尺测试 →</button></p>}
+            <div className="groups">{groups.map(group)}</div>
+          </>}
       </main>
     </div>
   </>;

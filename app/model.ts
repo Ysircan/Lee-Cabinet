@@ -123,14 +123,14 @@ export const development = new Map([
 const currentSales = {
   ...previousSales,
   title: "厨房销售图",
-  state: 2,
-  due: "12 月 23 日 · 与 LEE 核对销售图",
+  state: 3,
+  due: "12 月 23 日 · TH01 厨房销售图验收通过",
   needs: previousSales.needs.map(r => r.s === 1 ? { ...r, s: 2 } : r),
   assets: previousSales.assets.map(r => r.name === "基础灯光与机位"
     ? { name: "基础灯光与机位（已用于出图）", s: 1 } : r),
   checks: [
     ...rows(["TH01 厨房正视图", "TH01 厨房俯视图", "完成两张销售图的 AI 精修"], 1),
-    ...rows(["核对柜数、分格、板材与电器位置", "LEE 确认可向客户展示"]),
+    ...rows(["核对柜数、分格、板材与电器位置", "LEE 确认可向客户展示"], 1),
   ],
 };
 export const seed: Board = {
