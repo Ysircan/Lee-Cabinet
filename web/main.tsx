@@ -10,7 +10,7 @@ const titles = ["功能开发", "资产库", "验收"];
 type Group = typeof groups[number];
 
 const rooms: [string, number, string, string][] = [
-  ["副厨房",14,"核图中","未验收"],
+  ["副厨房",14,"正视已出","未验收"],
   ["洗衣房",5,"未开始","未验收"],
   ["玄关",6,"未开始","未验收"],
   ["车库",3,"未开始","未验收"],
@@ -26,20 +26,35 @@ const rooms: [string, number, string, string][] = [
   ["公共浴室",1,"未开始","未验收"],
   ["楼上储物柜",4,"未开始","未验收"],
 ];
+const assetsByRoom: Record<string, {reused: string; project: string; added: string[]}> = {
+  副厨房: {
+    reused: "水槽、龙头、木纹与石材贴图",
+    project: "14 个柜体、转角收口、电磁灶",
+    added: [],
+  },
+};
 function WholeHouse() {
+  const additions = Object.values(assetsByRoom).flatMap(a => a.added);
   return <>
     <p>TH01 · {rooms.length} 个区域 · {rooms.reduce((a,r)=>a+r[1],0)} 个柜体 · 已验收 {rooms.filter(r=>r[3]==="通过").length} / {rooms.length}</p>
+    <p>副厨房 · 有窗、无窗两版正视图已归档，俯视图待精修。</p>
+    <details><summary>资产库 · 新增入库 {new Set(additions).size} 项</summary>
+      {Object.entries(assetsByRoom).map(([room,a])=><section key={room}>
+        <h3>{room}</h3>
+        <ul>
+          <li>{a.reused}<span>已复用</span></li>
+          <li>{a.project}<span>仅项目使用</span></li>
+          {a.added.map(name=><li key={name}>{name}<span className="done">新增入库</span></li>)}
+        </ul>
+      </section>)}
+      <p>其余 {rooms.filter(([name])=>!assetsByRoom[name]).length} 个区域待核对。</p>
+    </details>
     <table><thead><tr>{["区域","柜体","开发进度","验收"].map(x=><th key={x}>{x}</th>)}</tr></thead>
       <tbody>{rooms.map(([name,count,state,review])=><tr key={name}>
         <td>{name}</td><td>{count}</td><td className={state==="未开始"?"muted":"done"}>{state}</td>
         <td className={review==="通过"?"done":"muted"}>{review}</td>
       </tr>)}</tbody>
     </table>
-    <details><summary>资产库 · 复用与补充</summary><ul>
-      <li>厨房柜体、台面、板材<span>已有</span></li>
-      <li>副厨房转角与收口<span>待核对</span></li>
-      <li>衣柜、储物柜、卫浴柜<span>待核对</span></li>
-    </ul></details>
   </>;
 }
 
