@@ -3,22 +3,56 @@ import { useState } from "react";
 import { choices, development, names, seed, states } from "../app/model";
 import "./board.css";
 
-const versions = ["V0.1  厨房", "V0.2  洗衣房"];
+const versions = ["V0.1  厨房", "V0.2  全屋"];
 const archive = seed.history.map(h => h.v + " · " + h.summary.split(" · ").at(-1));
 const groups = ["needs", "assets", "checks"] as const;
 const titles = ["功能开发", "资产库", "验收"];
 type Group = typeof groups[number];
 
+const rooms: [string, number, string, string][] = [
+  ["副厨房",14,"核图中","未验收"],
+  ["洗衣房",5,"未开始","未验收"],
+  ["玄关",6,"未开始","未验收"],
+  ["车库",3,"未开始","未验收"],
+  ["卧室 1",8,"未开始","未验收"],
+  ["卧室 2",7,"未开始","未验收"],
+  ["卧室 3",3,"未开始","未验收"],
+  ["卧室 4",4,"未开始","未验收"],
+  ["卧室 5",4,"未开始","未验收"],
+  ["客卫 WC",1,"未开始","未验收"],
+  ["卧室 1 套卫",2,"未开始","未验收"],
+  ["卧室 2 套卫",3,"未开始","未验收"],
+  ["卧室 3 套卫",3,"未开始","未验收"],
+  ["公共浴室",1,"未开始","未验收"],
+  ["楼上储物柜",4,"未开始","未验收"],
+];
+function WholeHouse() {
+  return <>
+    <p>TH01 · {rooms.length} 个区域 · {rooms.reduce((a,r)=>a+r[1],0)} 个柜体 · 已验收 {rooms.filter(r=>r[3]==="通过").length} / {rooms.length}</p>
+    <table><thead><tr>{["区域","柜体","开发进度","验收"].map(x=><th key={x}>{x}</th>)}</tr></thead>
+      <tbody>{rooms.map(([name,count,state,review])=><tr key={name}>
+        <td>{name}</td><td>{count}</td><td className={state==="未开始"?"muted":"done"}>{state}</td>
+        <td className={review==="通过"?"done":"muted"}>{review}</td>
+      </tr>)}</tbody>
+    </table>
+    <details><summary>资产库 · 复用与补充</summary><ul>
+      <li>厨房柜体、台面、板材<span>已有</span></li>
+      <li>副厨房转角与收口<span>待核对</span></li>
+      <li>衣柜、储物柜、卫浴柜<span>待核对</span></li>
+    </ul></details>
+  </>;
+}
+
 function PublicBoard() {
-  const [version, setVersion] = useState(0);
+  const [version, setVersion] = useState(1);
   const [tab, setTab] = useState(0);
   const [open, setOpen] = useState<Group | "site" | null>("site");
   const snapshot = seed.history[version - versions.length];
   const page = (snapshot || seed).pages[tab];
-  const laundry = version === 1;
+  const house = version === 1;
   const design = tab === 1;
-  const title = laundry ? "洗衣房" + names[tab] : snapshot ? archive[version - versions.length] : design ? "厨房设计图" : page.title;
-  const status = snapshot ? "历史快照" : design ? "按订单推进" : tab !== 0 ? "待确认" : laundry ? "已启动" : "TH01 已验收";
+  const title = house ? "全屋" + names[tab] : snapshot ? archive[version - versions.length] : design ? "厨房设计图" : page.title;
+  const status = snapshot ? "历史快照" : design ? "按订单推进" : tab !== 0 ? "待确认" : house ? "已启动" : "TH01 已验收";
   function choose(v: number, t: number) {
     setVersion(v);
     setTab(t);
@@ -85,8 +119,8 @@ function PublicBoard() {
         {design && !snapshot ? <>
           <p>已有设计图，直接沿用。</p>
           <p>没有设计图，客户确认柜体方案并下单后再出图。</p>
-        </> : tab !== 0 ? <p>需求待确认</p> : laundry ?
-          <p>12 月 23 日 · 确认洗衣房布局及可复用柜体</p>
+        </> : tab !== 0 ? <p>需求待确认</p> : house ?
+          <WholeHouse />
           : <>
             {!snapshot && <p>12 月 23 日晚 · 先用现场量尺照片试出一版销售图</p>}
             <div className="groups">

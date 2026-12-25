@@ -92,3 +92,9 @@ li span:last-child { flex-shrink: 0; font-size: 14px }
   li { font-size: 14px }
   li span:last-child { font-size: 13px }
 }
+
+table { width:100%; border-collapse:collapse; margin:22px 0; font-size:clamp(13px,2vw,15px); text-align:right; font-variant-numeric:tabular-nums }
+th,td { padding:9px 0; border-bottom:1px solid #eaeeeb }
+th { color:#646e66; font-weight:500 }
+th:first-child,td:first-child { text-align:left }
+main details { padding-bottom:30px }
