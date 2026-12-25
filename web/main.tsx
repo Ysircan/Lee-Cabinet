@@ -10,7 +10,7 @@ const titles = ["功能开发", "资产库", "验收"];
 type Group = typeof groups[number];
 
 const rooms: [string, number, string, string][] = [
-  ["副厨房",14,"正视已出","未验收"],
+  ["副厨房",14,"出图完成","待验收"],
   ["洗衣房",5,"未开始","未验收"],
   ["玄关",6,"未开始","未验收"],
   ["车库",3,"未开始","未验收"],
@@ -37,7 +37,7 @@ function WholeHouse() {
   const additions = Object.values(assetsByRoom).flatMap(a => a.added);
   return <>
     <p>TH01 · {rooms.length} 个区域 · {rooms.reduce((a,r)=>a+r[1],0)} 个柜体 · 已验收 {rooms.filter(r=>r[3]==="通过").length} / {rooms.length}</p>
-    <p>副厨房 · 有窗、无窗两版正视图已归档，俯视图待精修。</p>
+    <p>副厨房 · 有窗及无窗正视图、有窗版俯视图共 3 张已归档，待 LEE 验收。</p>
     <details><summary>资产库 · 新增入库 {new Set(additions).size} 项</summary>
       {Object.entries(assetsByRoom).map(([room,a])=><section key={room}>
         <h3>{room}</h3>
@@ -52,7 +52,7 @@ function WholeHouse() {
     <table><thead><tr>{["区域","柜体","开发进度","验收"].map(x=><th key={x}>{x}</th>)}</tr></thead>
       <tbody>{rooms.map(([name,count,state,review])=><tr key={name}>
         <td>{name}</td><td>{count}</td><td className={state==="未开始"?"muted":"done"}>{state}</td>
-        <td className={review==="通过"?"done":"muted"}>{review}</td>
+        <td className={review==="通过"?"done":review==="待验收"?"pending":"muted"}>{review}</td>
       </tr>)}</tbody>
     </table>
   </>;
